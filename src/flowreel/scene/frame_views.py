@@ -18,11 +18,12 @@ coordinates the model is drawn in, so a model point is multiplied by ``stretch``
 from __future__ import annotations
 
 import json
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+
+from flowreel.scene.atomic import merge_json
 
 from flowreel.scene.views import View
 
@@ -70,16 +71,8 @@ class DrawnView:
 
 def save_views(folder: str | Path, drawn: dict[str, DrawnView]) -> None:
     """Add ``drawn`` (frame file name to :class:`DrawnView`) to ``folder``'s record,
-    keeping the other frames' entries; written through a temporary file."""
-    path = Path(folder) / VIEWS_FILE
-    try:
-        record = json.loads(path.read_text())
-    except (FileNotFoundError, ValueError):
-        record = {}
-    record.update({name: d.as_dict() for name, d in drawn.items()})
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(record, indent=0, sort_keys=True))
-    os.replace(tmp, path)
+    keeping the other frames' entries, also those other processes add at the same time."""
+    merge_json(Path(folder) / VIEWS_FILE, {name: d.as_dict() for name, d in drawn.items()})
 
 
 def load_views(folder: str | Path) -> dict[str, DrawnView]:

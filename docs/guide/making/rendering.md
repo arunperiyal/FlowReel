@@ -102,6 +102,13 @@ A frame is skipped when its file exists and `.keys.json` holds the same key. So 
 to a track that only moves frames 40 to 60 re-renders those frames and no others,
 and a new FlowReel version re-renders everything it drew. A step's file rewritten in
 place (a re-run, a new export) re-renders the frames that show that step, and no others.
+The tasks of a job array (or the `-j` processes) draw into one folder at the same time, so
+each adds its frames' keys, and cameras in `.views.json`, to what the others have written,
+under a lock (`.keys.json.lock`, kept in the folder), and none loses another's. Until
+this was fixed, tasks wrote one shared temporary file: some died with `no such file:
+frames/<shot>/.keys.tmp` after drawing, and the keys of their frames were lost, so a
+second render drew them again.
+
 `force=True` draws every frame asked for. A source without `files` is keyed by its
 options alone; render it with `force` after changing its data.
 

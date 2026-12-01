@@ -1156,6 +1156,13 @@ reviewable: the tutorials, then the examples, then the removal)
   the film of shots; built on airavata (`studies/afms_scenes`, job 1337): 131.88 s, the old
   film's 131.875 s, the same sound, captions, freezes and comparison
 
+**Branch 10: `phase10/fix-array-race`** (found on the pendulum film, 2026-12-01: 5 of 8 tasks of
+the Slurm render of two shots died with `no such file: .keys.tmp` or `.views.tmp`)
+- [x] Tasks of one render no longer fail or lose each other's frame keys and cameras:
+  `.keys.json` and `.views.json` are merged under a lock through a temporary file per
+  process (`flowreel.scene.atomic`); `tests/test_shared_records.py` runs six processes
+  at once, and fails on the old code with the error seen on airavata
+
 **Phase 10 is done when** the AFMS film is made from its two cases as tags and scenes
 (its port, waiting for Phases 9 and 10), both tutorials are rewritten, and the guide
 follows the levels.

@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 
 import flowreel
+from flowreel.scene.atomic import merge_json
 
 KEY_FILE = ".keys.json"
 
@@ -127,8 +128,9 @@ def frame_key(scene, index: int) -> str:
 class KeyStore:
     """The keys of the frames in a folder, in ``<folder>/.keys.json``.
 
-    ``get(name)`` and ``put(name, key)``; :meth:`put` writes the file at once (through a
-    temporary file), so an interrupted render keeps the keys of what it finished.
+    ``get(name)`` and ``put(name, key)``; :meth:`put` writes the file at once (merged with
+    what other processes wrote, :func:`~flowreel.scene.atomic.merge_json`), so an interrupted
+    render keeps the keys of what it finished and tasks of one render share the file.
     """
 
     def __init__(self, folder: str | Path):
@@ -143,11 +145,9 @@ class KeyStore:
         return self._keys.get(name)
 
     def put(self, name: str, key: str) -> None:
-        """Store ``key`` for frame file ``name`` and save."""
-        self._keys[name] = key
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self._keys, indent=0, sort_keys=True))
-        os.replace(tmp, self.path)
+        """Store ``key`` for frame file ``name`` and save, keeping the keys other
+        processes drawing into the same folder have written meanwhile."""
+        self._keys = merge_json(self.path, {name: key})
 
     def fresh(self, path: Path, key: str) -> bool:
         """True when ``path`` exists and was drawn with ``key``."""

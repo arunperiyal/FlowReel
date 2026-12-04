@@ -1346,3 +1346,28 @@ Added 2026-12-04. Wanted only once FlowReel is to have other users.
 - [ ] Install instructions and a release workflow
 
 **Phase 14 is done when** FlowReel installs from a published package on a clean machine.
+
+### 19.16 Candidates, not scheduled
+
+Listed 2026-12-05, under discussion with Arun. None is a task until it is moved into a phase.
+
+Camera:
+1. Record the camera's motion by mouse while the frames play, then smooth the path
+2. Named camera moves (zoom to a body, pull back, pan along the wake, hold), chained
+3. Camera keys given in flow time, not frame numbers
+
+Working faster:
+4. A shot window that redraws as shell commands change the shot
+5. A window with sliders for colour range, iso level and slice position, saving into the shot
+6. Style presets (background, colour map, lights, fonts) shared by shots and panels
+7. One command from the laptop: render where the data is and fetch the video
+
+What films can show:
+8. Slow motion by blending saved steps (changes the "fields are not interpolated" rule)
+9. Particles or dye released into the unsteady flow
+10. Force arrows and live numbers on a body
+11. An inset zoomed on part of the main shot, with its outline shown there
+
+Output:
+12. Delivery presets (talk, vertical video, journal supplement size, GIF)
+13. A record of the data, files and FlowReel version that made each film

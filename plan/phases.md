@@ -20,7 +20,7 @@ Each phase ends with something checkable.
 | 8 | Editor and workflow improvements asked for while using FlowReel, collected as they come | each one checked as its task says; the list closed by Arun |
 | 9 | Data by tag: a `data` command group, each case under `data/<tag>/` with its own `domain.yml`, shots naming a tag | branches 1 to 5 done, their tests and examples on tags (the tutorials move in Phase 10) (done 2026-11-24) |
 | 10 | The film as levels: a film of scenes, a scene a layout of boxes (text, image, shape, shot, panel); `scene` and `panel` commands; a window to design a layout; the documentation and both tutorials rewritten | the AFMS film made from its cases as tags and scenes; both tutorials rewritten; the guide by levels |
-| 11 | Shots from the shell: make, inspect and change a shot with shellkit commands, one-off overrides, undo; the YAML file stays the record | a shot made, changed and previewed from the shell without opening an editor |
+| 11 | Editing from the shell: make, inspect and change shots, panels, layouts and scenes with shellkit commands, one-off overrides, undo; the YAML file stays the record | a short film (shot, panel, layout, scenes) made, changed and previewed from the shell without opening an editor |
 | 12 | From data to film on the cluster: one command for a whole film, cost estimates, aliasing warning, end caps, layouts that scale | the pendulum film rebuilt on airavata by one command |
 | 13 | Analysis and comparison: signal panels, timing by events and cycles, several cases side by side, `data extract probe\|table` | a two-case comparison with a spectrum panel, timed in cycles |
 | 14 | Wider release: packages, an OpenFOAM example, newer matplotlib | FlowReel installed from a published package on a clean machine |
@@ -1173,11 +1173,13 @@ follows the levels.
 
 ### 19.12 Phase 11 tasks
 
-Added 2026-12-04, asked by Arun: a shot can only be written and changed by editing its
-YAML file, and the shell should give that flexibility. The commands edit the shot file,
-which stays the record of what is drawn (Section 23: configuration in YAML); a change
-made by command and one made by hand are the same. Questions 13 to 15 (Section 24) are
-answered before branch 1.
+Added 2026-12-04, asked by Arun: shots, panels and scenes can only be written and changed
+by editing their YAML files, and the shell should give that flexibility. The commands edit
+those files, which stay the record of what is drawn (Section 23: configuration in YAML); a
+change made by command and one made by hand are the same. Decided (Section 24, questions
+13 to 15): comments survive (`ruamel.yaml` for writing); a value from an included file is
+overridden in the file that includes it, and the command says so; frames drawn with
+`--set` go to `frames/<name>+<short hash>/`.
 
 ```text
 shot new wake --source pendulum150 --view top
@@ -1188,14 +1190,25 @@ shot layer set colormap=fire_ice
 shot set time.steps=[5000,6000] background=black
 shot preview
 shot undo
+
+panel new lift --type map
+panel set panels/lift.yml size=[960,1080]
+scene add compare --after opening
+use scene:compare
+scene box add left shot=wake place=left
+scene box add right panel=lift place=right
+scene box set right at=[1,6] fade=0.5
+scene preview --at 2
 ```
 
-**Branch 1: `phase11/shot-edit`** (the library; no commands)
-- [ ] Read a shot file, set or unset a key by dotted path, write it back, keeping what
-  question 13 decides; includes are handled as question 14 decides
-- [ ] Every change is checked by loading the shot before the file is replaced
+**Branch 1: `phase11/shot-edit`** (the library for any of FlowReel's files; no commands)
+- [ ] Read a shot, panel, layout or film file, set or unset a key by dotted path, write it back, keeping its
+  comments and layout; a value from an included file is overridden in the file that
+  includes it
+- [ ] Every change is checked by loading the file's kind before the file is replaced
   (atomically); a bad value leaves the file untouched and names the key
-- [ ] Layers addressed by name or by type and position; add, remove, move, copy
+- [ ] List items (layers, scenes, boxes) addressed by name, or by type and position;
+  add, remove, move, copy
 - [ ] Tests on generated data
 
 **Branch 2: `phase11/shot-commands`** (needs 1)
@@ -1213,13 +1226,36 @@ shot undo
 
 **Branch 4: `phase11/overrides`** (needs 1; independent of 2 and 3)
 - [ ] `--set KEY=VALUE` on `shot render|preview|memory`, leaving the file untouched
-- [ ] Overrides reach Slurm array tasks, and their frames do not overwrite the shot's
-  own (question 15)
+- [ ] Overrides reach Slurm array tasks, and their frames go to
+  `frames/<shot>+<short hash>/`
 - [ ] `shot preview --save-as NAME` keeps a tried variant as a new shot file
 - [ ] Help, docs and tests
 
-**Phase 11 is done when** a shot is made, changed and previewed from the shell without
-opening an editor.
+**Branch 5: `phase11/panel-commands`** (needs 2)
+- [ ] `panel new`, `panel list`, `panel show`, `panel set`, `panel unset`, and the lists
+  inside a panel, with each type's options taken from its declarations
+- [ ] `panel preview` (one frame) and `--set` on `panel draw|preview`
+- [ ] Help, docs, reference pages, example and tests
+
+**Branch 6: `phase11/scene-commands`** (needs 2)
+- [ ] `scene new` (a film file's first scene), `scene add|remove|move|copy|show|set|unset`
+- [ ] `scene box list|add|set|remove|move`, for layouts written in the film file or in
+  `layouts/NAME.yml`; changing a shared layout file says which scenes it changes
+- [ ] `film show` and `film set` for the film's properties, audio and watermark
+- [ ] `--set` on `scene preview` and `film build`, which never replaces the film built
+  from the files as they are
+- [ ] Help, docs, reference pages, example and tests
+
+**Branch 7: `phase11/context-all`** (needs 3, 5 and 6)
+- [ ] `use panel:FILE`, `use scene:NAME`, `use box:NAME`
+- [ ] Completion, `undo` and `diff` for panel, layout and film files too
+- [ ] Docs and tests
+
+Branches 5 and 6 are independent (candidates for parallel agents); each regenerates the
+reference pages, so they are merged one after the other.
+
+**Phase 11 is done when** a short film (a shot, a panel, a layout and its scenes) on
+generated data is made, changed and previewed from the shell without opening an editor.
 
 ### 19.13 Phase 12 tasks
 

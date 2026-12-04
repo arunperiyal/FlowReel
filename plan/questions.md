@@ -24,7 +24,7 @@ New ones are added here as the work raises them.
 | 14 | ~~When the key to change comes from an included file, is the included file edited (changing every shot that includes it) or the value overridden in the shot?~~ **Decided 2026-12-04** (Arun): override in the shot, and say so. The same holds for film, layout and panel files. | Phase 11, branch 1 |
 | 15 | ~~Where do frames drawn with `--set` go?~~ **Decided 2026-12-04** (Arun): their own folder, `frames/<shot>+<short hash>/`, so the shot's frames are never mixed with a variant's. The same holds for film, layout and panel files. | Phase 11, branch 4 |
 | 16 | Box `pos` and `size` are film pixels and do not scale with the film's size. Proposed: an optional layout `size:` (designed at). | Phase 12, branch 3 |
-| 17 | Which licence for the open-source release? | Phase 17, branch 4 (earlier if outside code arrives) |
+| 17 | ~~Which licence for the open-source release?~~ **Already settled:** MIT (`LICENSE`, `pyproject.toml`). | Phase 17, branch 4 (earlier if outside code arrives) |
 | 18 | Do vertical videos get their own layouts, or are the wide film's boxes rearranged automatically? | Phase 14, branch 2 |
 | 19 | May frames between saved steps be blended for slow motion? Today fields are not interpolated. | Phase 15, branch 6 |
 

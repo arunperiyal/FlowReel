@@ -1251,6 +1251,19 @@ scene preview --at 2
 - [ ] Completion, `undo` and `diff` for panel, layout and film files too
 - [ ] Docs and tests
 
+**Branch 8: `phase11/camera-orbit`** (added 2026-12-04, asked by Arun: the camera
+orbiting while the flow advances; needs only 4 for `--set`, 2 for the commands)
+
+Today this takes two steps: `camera orbit` writes views and a track of a fixed length
+into `cameras.yml`, and the shot names the track.
+
+- [ ] A test and an example of a time-varying shot with an orbit track, with and without
+  `follow` on a moving body
+- [ ] An orbit written in the shot, `camera: {orbit: {...}}`, starting from a view or a
+  target, as long as the shot unless `frames` says otherwise, and working with `follow`
+- [ ] `shot orbit` writes it from the shell
+- [ ] Docs (cameras page, YAML reference, shot template) and tests
+
 Branches 5 and 6 are independent (candidates for parallel agents); each regenerates the
 reference pages, so they are merged one after the other.
 

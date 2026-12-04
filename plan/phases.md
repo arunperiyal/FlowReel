@@ -1262,6 +1262,10 @@ into `cameras.yml`, and the shot names the track.
 - [ ] An orbit written in the shot, `camera: {orbit: {...}}`, starting from a view or a
   target, as long as the shot unless `frames` says otherwise, and working with `follow`
 - [ ] `shot orbit` writes it from the shell
+- [ ] Orbit controls in the camera editor: angle, height and distance sliders, and a turn
+  from one frame to another written as a true arc
+- [ ] One command for a camera picked away from the data: save a step's surfaces there,
+  fetch them, open the editor, send `cameras.yml` back
 - [ ] Docs (cameras page, YAML reference, shot template) and tests
 
 Branches 5 and 6 are independent (candidates for parallel agents); each regenerates the

@@ -20,6 +20,10 @@ Each phase ends with something checkable.
 | 8 | Editor and workflow improvements asked for while using FlowReel, collected as they come | each one checked as its task says; the list closed by Arun |
 | 9 | Data by tag: a `data` command group, each case under `data/<tag>/` with its own `domain.yml`, shots naming a tag | branches 1 to 5 done, their tests and examples on tags (the tutorials move in Phase 10) (done 2026-11-24) |
 | 10 | The film as levels: a film of scenes, a scene a layout of boxes (text, image, shape, shot, panel); `scene` and `panel` commands; a window to design a layout; the documentation and both tutorials rewritten | the AFMS film made from its cases as tags and scenes; both tutorials rewritten; the guide by levels |
+| 11 | Shots from the shell: make, inspect and change a shot with shellkit commands, one-off overrides, undo; the YAML file stays the record | a shot made, changed and previewed from the shell without opening an editor |
+| 12 | From data to film on the cluster: one command for a whole film, cost estimates, aliasing warning, end caps, layouts that scale | the pendulum film rebuilt on airavata by one command |
+| 13 | Analysis and comparison: signal panels, timing by events and cycles, several cases side by side, `data extract probe\|table` | a two-case comparison with a spectrum panel, timed in cycles |
+| 14 | Wider release: packages, an OpenFOAM example, newer matplotlib | FlowReel installed from a published package on a clean machine |
 
 ### 19.1 Phase 1 tasks
 
@@ -992,7 +996,7 @@ The decisions, for every branch:
   Phase 10's branches 6 and 7 (Section 19.11)
 
 **Branch 7: `phase9/extract-more`** (as films need them)
-- [ ] `data extract probe|table`, borrowed from FlexFlow Analyzer's `data` and `field`
+- [ ] `data extract probe|table` (now Phase 13, branch 1), borrowed from FlexFlow Analyzer's `data` and `field`
   commands; each with its own task when a film asks for it
 
 **Phase 9 is done when** branches 1 to 5 are done, with the tests and the examples on
@@ -1167,3 +1171,125 @@ the Slurm render of two shots died with `no such file: .keys.tmp` or `.views.tmp
 (its port, waiting for Phases 9 and 10), both tutorials are rewritten, and the guide
 follows the levels.
 
+### 19.12 Phase 11 tasks
+
+Added 2026-12-04, asked by Arun: a shot can only be written and changed by editing its
+YAML file, and the shell should give that flexibility. The commands edit the shot file,
+which stays the record of what is drawn (Section 23: configuration in YAML); a change
+made by command and one made by hand are the same. Questions 13 to 15 (Section 24) are
+answered before branch 1.
+
+```text
+shot new wake --source pendulum150 --view top
+use shot:shots/wake.yml
+shot layer add slice --normal z --field vorticity_z --range -2 2
+use layer:slice
+shot layer set colormap=fire_ice
+shot set time.steps=[5000,6000] background=black
+shot preview
+shot undo
+```
+
+**Branch 1: `phase11/shot-edit`** (the library; no commands)
+- [ ] Read a shot file, set or unset a key by dotted path, write it back, keeping what
+  question 13 decides; includes are handled as question 14 decides
+- [ ] Every change is checked by loading the shot before the file is replaced
+  (atomically); a bad value leaves the file untouched and names the key
+- [ ] Layers addressed by name or by type and position; add, remove, move, copy
+- [ ] Tests on generated data
+
+**Branch 2: `phase11/shot-commands`** (needs 1)
+- [ ] `shot new`, `shot list`, `shot show` (the values in force, defaults marked)
+- [ ] `shot set`, `shot unset`
+- [ ] `shot layer list|add|set|remove|move`, with each layer type's options taken from
+  its declarations, as the template is
+- [ ] Help, `docs/guide/`, reference pages and an example
+
+**Branch 3: `phase11/shell-context`** (needs 2)
+- [ ] `use layer:NAME`
+- [ ] Tab completion of keys, layer types, options, choices, views, tags and fields
+- [ ] `shot undo` and `shot diff` (the file's earlier versions kept in `.flowreel/`)
+- [ ] Docs and tests
+
+**Branch 4: `phase11/overrides`** (needs 1; independent of 2 and 3)
+- [ ] `--set KEY=VALUE` on `shot render|preview|memory`, leaving the file untouched
+- [ ] Overrides reach Slurm array tasks, and their frames do not overwrite the shot's
+  own (question 15)
+- [ ] `shot preview --save-as NAME` keeps a tried variant as a new shot file
+- [ ] Help, docs and tests
+
+**Phase 11 is done when** a shot is made, changed and previewed from the shell without
+opening an editor.
+
+### 19.13 Phase 12 tasks
+
+Added 2026-12-04, from problems met on the AFMS and pendulum films.
+
+**Branch 1: `phase12/checks-data`**
+- [ ] A warning when a tag's file spacing is too long for the period found in one of its
+  series (the wake is then aliased), in `data check` and `film check`
+- [ ] Check that a fresh `project init` film file loads, or says what to write first
+- [ ] Docs and tests
+
+**Branch 2: `phase12/bodies-caps`**
+- [ ] `caps: true` on a body closes its open ends, so a 2D cylinder is solid from above
+- [ ] Docs, YAML reference and tests
+
+**Branch 3: `phase12/layout-size`** (after question 16)
+- [ ] Layout `size:` (the size it was designed at); boxes and text scale to the film's
+- [ ] Docs and tests
+
+**Branch 4: `phase12/cost-estimate`**
+- [ ] Frames, time, memory and disk of each shot and of the film, from measured frames,
+  with a suggested `-j`; a warning when the disk or quota is too small
+- [ ] Docs and tests
+
+**Branch 5: `phase12/film-make`** (needs 4)
+- [ ] One command finds the stale shots and panels of a film
+- [ ] It renders them here, or submits them to Slurm with the film build depending on them
+- [ ] A dry run listing what would be done; docs and tests
+
+Branches 1, 2 and 3 are independent (candidates for parallel agents).
+
+**Phase 12 is done when** the pendulum film is rebuilt on airavata by one command.
+
+### 19.14 Phase 13 tasks
+
+Added 2026-12-04.
+
+**Branch 1: `phase13/extract-probe-table`** (moved here from Phase 9, branch 7)
+- [ ] `data extract probe|table`; docs and tests
+
+**Branch 2: `phase13/panels-signal`**
+- [ ] Spectrum, spectrogram and phase portrait panels from a series, the current time marked
+- [ ] Docs, YAML reference, example and tests
+
+**Branch 3: `phase13/timing-events`**
+- [ ] Time given in cycles of a series, and freezes at its events (a maximum, a minimum,
+  a zero crossing), with no expressions (Section 21)
+- [ ] Docs and tests
+
+**Branch 4: `phase13/compare-cases`** (needs 3)
+- [ ] One shot drawn over several tags, with a shared colour range
+- [ ] The cases aligned by phase; docs, example and tests
+
+Branches 1, 2 and 3 are independent.
+
+**Phase 13 is done when** a two-case comparison with a spectrum panel, timed in cycles,
+is built from generated data.
+
+### 19.15 Phase 14 tasks
+
+Added 2026-12-04. Wanted only once FlowReel is to have other users.
+
+**Branch 1: `phase14/matplotlib-cap`** (after question 9)
+- [ ] Lift `matplotlib<3.11` as question 9 decides; golden pictures updated if needed
+
+**Branch 2: `phase14/example-openfoam`**
+- [ ] An OpenFOAM case through the `vtk` adapter, on public or generated data, documented
+
+**Branch 3: `phase14/packaging`**
+- [ ] Publish to PyPI or conda-forge, including how `shellkit` is depended on
+- [ ] Install instructions and a release workflow
+
+**Phase 14 is done when** FlowReel installs from a published package on a clean machine.

@@ -25,6 +25,7 @@ dependencies = [
     "matplotlib>=3.8,<3.11",
     "Pillow>=10.1",
     "PyYAML>=6.0.1",
+    "ruamel.yaml>=0.18",     # writes the files the commands change, keeping comments
     "shellkit @ git+https://github.com/arunperiyal/shellkit.git",
 ]
 

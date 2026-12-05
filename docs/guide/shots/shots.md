@@ -17,6 +17,9 @@ layers:
   - {type: iso, field: Q, level: -0.1}
 ```
 
+A shot file can be written by hand, or made and changed with commands:
+[`shot new`, `set` and `layer`](../commands.md#shot-new-list-show).
+
 Code: `flowreel.scene.shot` (`load`, `from_dict`), `flowreel.scene.timing`,
 `flowreel.scene.plan`, `flowreel.scene.layers`.
 

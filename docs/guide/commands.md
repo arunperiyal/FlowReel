@@ -17,7 +17,7 @@ The commands are a thin layer over library functions (`flowreel.scene.render`,
 [building the film](making/build.md) and [checking it](making/check.md) explain what
 those do. Runnable examples that need no
 data are `examples/project/run.sh` (a [project](projects/project.md) made, used, looked at and
-cleaned), `examples/shot_commands/run.sh` and `examples/film_commands/run.sh` (that one needs
+cleaned), `examples/shot_commands/run.sh`, `examples/shot_editing/run.sh` and `examples/film_commands/run.sh` (that one needs
 ffmpeg). The
 command layer is [shellkit](https://github.com/arunperiyal/shellkit).
 
@@ -127,6 +127,83 @@ suggested jobs: -j 16
 
 `--frame` defaults to 0: in a frozen shot it is the frame that contours. Measure on the
 machine that will render, with the size it will render at.
+
+## `shot new`, `list`, `show`
+
+```text
+flowreel shot new NAME [--source TAG] [--view V | --track T] [--layers TYPES] [--force]
+flowreel shot list
+flowreel shot show [SHOT]
+```
+
+`new` writes `shots/NAME.yml` of the project: a shot of a tag that runs through all its
+steps (frozen, if it has one step), with each layer type's required options only. Where a
+command takes `SHOT`, give a file, or the name of a shot in `shots/`.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--source TAG` | the project's one tag | the case shown |
+| `--view V` | `main` | a view of `cameras.yml` |
+| `--track T` | none | a camera track, in place of the view |
+| `--layers TYPES` | `body` | comma list of layer types |
+| `--force` | off | overwrite the file if it exists |
+
+`list` prints one line per shot: its name, tag and layers. `show` prints every key and
+every layer option with the value in force, marking `(default)` those the file does not
+give, includes resolved.
+
+## `shot set`, `unset`
+
+```text
+flowreel shot set [SHOT] KEY=VALUE ...
+flowreel shot unset [SHOT] KEY ...
+```
+
+These change the shot file itself, which stays the record of what is drawn: its comments
+and layout are kept, and editing it by hand is as good as ever.
+
+```bash
+flowreel shot set wake background=white 'time={frozen: 5000, frames: 48}'
+flowreel shot set wake layers.slice.colormap=fire_ice 'layers.slice.range=[-2, 2]'
+flowreel shot unset wake lights
+```
+
+- **Keys** are dotted paths. A layer is `layers.TYPE`, `layers.TYPE:N` (the N-th of that
+  type, from 1) when several have it, or `layers.N` (its position from 0).
+- **Values** are YAML. Quote the whole word when it has spaces or brackets, for your
+  shell: `'size=[1280, 720]'`. A value starting with `#` is a colour.
+- **All or nothing.** The changes of one command are made together, and written only if
+  the shot still loads; otherwise the file is untouched and the error names the key. A
+  shot that already failed to load for the same reason is still written, with a note, so
+  that it can be repaired a step at a time.
+- **Includes.** A value that comes from an `include` file is overridden in the shot; the
+  included file is never written, and the command says so.
+
+The check is the one made on loading: it does not open the data, so a field, a view or a
+step that does not exist is found at render.
+
+## `shot layer`
+
+```text
+flowreel shot layer list [SHOT]
+flowreel shot layer add [SHOT] TYPE [KEY=VALUE ...] [--at N]
+flowreel shot layer set [SHOT] LAYER KEY=VALUE ...
+flowreel shot layer unset [SHOT] LAYER KEY ...
+flowreel shot layer remove [SHOT] LAYER
+flowreel shot layer move [SHOT] LAYER POSITION|first|last
+flowreel shot layer types [TYPE]
+```
+
+Layers are drawn first to last. `LAYER` is named as in a key above (`slice`, `slice:2`,
+`0`). `add` puts the layer last, on top, or at position `--at N`. `types` lists the layer
+types, or prints one type's options with their defaults, as `shot template` does.
+
+```bash
+flowreel shot layer add wake slice normal=z field=vorticity_z 'range=[-2, 2]'
+flowreel shot layer set wake slice opacity=0.8
+```
+
+`examples/shot_editing/run.sh` makes and changes a shot this way on a body made in code.
 
 ## `shot template`
 

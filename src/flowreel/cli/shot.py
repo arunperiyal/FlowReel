@@ -12,6 +12,7 @@ from pathlib import Path
 
 from shellkit import BaseCommand, CommandError, add_context_arg, paths
 
+from flowreel.cli import shot_edit
 from flowreel.scene.backend import BACKENDS
 from flowreel.scene.errors import ConfigError
 
@@ -101,7 +102,7 @@ def _run_args(parser):
                         help="folder of the frame folders (default frames/ at the project root)")
 
 
-class ShotCommand(BaseCommand):
+class ShotCommand(shot_edit.ShotEditing, BaseCommand):
     """The ``shot`` command group."""
 
     name = "shot"
@@ -169,13 +170,14 @@ class ShotCommand(BaseCommand):
         t.add_argument("-o", "--output", metavar="FILE",
                        help="write to FILE instead of printing").completer = paths((".yml", ".yaml"))
         t.add_argument("--force", action="store_true", help="overwrite FILE if it exists")
+        shot_edit.add_parsers(actions)
         return p
 
     def execute(self, args, ctx):
         if not args.shot_cmd:
             ctx.error("give an action: flowreel shot --help")
             return 2
-        if args.shot_cmd != "template":
+        if args.shot_cmd not in ("template", *shot_edit.ACTIONS):
             from flowreel.cli.project import project_root
             root = project_root(ctx, getattr(args, "shot", None))
             if getattr(args, "out", None) is None:

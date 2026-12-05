@@ -1209,14 +1209,14 @@ scene preview --at 2
 commands on the pendulum film before the rest is built.
 
 **Branch 1: `phase11/shot-edit`** (the library for any of FlowReel's files; no commands)
-- [ ] Read a shot, panel, layout or film file, set or unset a key by dotted path, write it back, keeping its
+- [x] Read a shot, panel, layout or film file, set or unset a key by dotted path, write it back, keeping its
   comments and layout; a value from an included file is overridden in the file that
   includes it
-- [ ] Every change is checked by loading the file's kind before the file is replaced
+- [x] Every change is checked by loading the file's kind before the file is replaced
   (atomically); a bad value leaves the file untouched and names the key
-- [ ] List items (layers, scenes, boxes) addressed by name, or by type and position;
+- [x] List items (layers, scenes, boxes) addressed by name, or by type and position;
   add, remove, move, copy
-- [ ] Tests on generated data
+- [x] Tests on generated data
 
 **Branch 2: `phase11/shot-commands`** (needs 1)
 - [ ] `shot new`, `shot list`, `shot show` (the values in force, defaults marked)

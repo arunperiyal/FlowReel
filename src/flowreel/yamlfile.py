@@ -48,7 +48,14 @@ def parse(path: str | Path):
 def read_yaml(path: str | Path, _seen: tuple = ()):
     """The contents of the YAML file at ``path``, with every ``include`` resolved."""
     path = Path(path).resolve()
-    return _resolve(parse(path), Checker(path), path.parent, _seen + (path,))
+    return resolve(parse(path), path, _seen)
+
+
+def resolve(data, path: str | Path, _seen: tuple = ()):
+    """``data``, already parsed from (or meant for) the file at ``path``, with every
+    ``include`` resolved from that file's folder."""
+    path = Path(path).resolve()
+    return _resolve(data, Checker(path), path.parent, _seen + (path,))
 
 
 def _resolve(value, check: Checker, folder: Path, seen: tuple):

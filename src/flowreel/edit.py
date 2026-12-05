@@ -177,6 +177,8 @@ class Document:
             raise EditError(f"no key {key!r}", self.path)
         if isinstance(parent, list):
             _reorder(parent, [i for i in range(len(parent)) if i != at])
+            if not parent:
+                self._empty(parts[:-1], key)
         else:
             del parent[at]
         if self.get(key, None) is not None and isinstance(parent, dict):
@@ -263,6 +265,17 @@ class Document:
 
     def _problem(self, exc: Exception, tmp: Path) -> str:
         return str(exc).replace(str(tmp), str(self.path))
+
+    def _empty(self, parts: list[str], key: str) -> None:
+        """Write the emptied list at ``parts`` as ``[]`` after its key. ruamel would
+        otherwise put ``[]`` below the key's comment, which is not YAML."""
+        owner = self._descend(parts[:-1], key, create=False)
+        at = _position(owner, parts[-1], key)
+        made = CommentedSeq()
+        made.fa.set_flow_style()
+        owner[at] = made
+        if isinstance(owner, CommentedMap):
+            owner.ca.items.pop(at, None)
 
     # -- walking ----------------------------------------------------------------------
 

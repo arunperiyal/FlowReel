@@ -151,3 +151,16 @@ def test_kinds_and_keys():
     assert kind_of({"type": "map", "times": [0]}) == "panel"
     with pytest.raises(EditError):
         kind_of({"name": "x"})
+
+
+def test_removing_the_last_item_leaves_valid_yaml(shot):
+    doc = Document.open(shot)
+    doc.remove("layers.slice")
+    doc.remove("layers.body")
+    assert doc.get("layers") == []
+    with pytest.raises(ConfigError, match="at least 1"):
+        doc.save()
+    assert shot.read_text() == SHOT
+    doc.add("layers", {"type": "outline"})
+    doc.save()
+    assert [layer.name for layer in load(shot).layers] == ["outline"]

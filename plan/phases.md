@@ -1188,9 +1188,9 @@ overridden in the file that includes it, and the command says so; frames drawn w
 ```text
 shot new wake --source pendulum150 --view top
 use shot:shots/wake.yml
-shot layer add slice --normal z --field vorticity_z --range -2 2
+shot layer add slice normal=z field=vorticity_z 'range=[-2, 2]'
 use layer:slice
-shot layer set colormap=fire_ice
+shot layer set slice colormap=fire_ice
 shot set time.steps=[5000,6000] background=black
 shot preview
 shot undo
@@ -1221,7 +1221,7 @@ commands on the pendulum film before the rest is built.
 **Branch 2: `phase11/shot-commands`** (needs 1)
 - [x] `shot new`, `shot list`, `shot show` (the values in force, defaults marked)
 - [x] `shot set`, `shot unset`
-- [ ] `shot layer list|add|set|remove|move`, with each layer type's options taken from
+- [x] `shot layer list|add|set|remove|move`, with each layer type's options taken from
   its declarations, as the template is
 - [ ] Help, `docs/guide/`, reference pages and an example
 

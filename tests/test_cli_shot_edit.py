@@ -1,4 +1,4 @@
-"""flowreel shot new, list, show, set, unset: on a project of one geometry tag."""
+"""flowreel shot new, list, show, set, unset, layer: on a project of one geometry tag."""
 import pytest
 
 from flowreel.scene.shot import load
@@ -62,6 +62,43 @@ def test_a_bad_change_leaves_the_file(sh, tmp_path):
                         ("shot set wake colour", "KEY=VALUE"),
                         ("shot set background=white", "which shot"),
                         ("shot unset wake lights", "no key")):
+        status, _, err = sh.run(line)
+        assert status and words in err, (line, err)
+    assert path.read_text() == before
+
+
+def kinds(path):
+    return [layer.name for layer in load(path).layers]
+
+
+def test_layers(sh, tmp_path):
+    ok(sh, "shot new wake --layers body")
+    path = tmp_path / "shots" / "wake.yml"
+    ok(sh, "shot layer add wake outline width=2 'colour=#8899aa'")
+    ok(sh, "shot layer add wake outline --at 0")
+    assert kinds(path) == ["outline", "body", "outline"]
+    assert "outline:2" in ok(sh, "shot layer list wake")
+    ok(sh, "shot layer set wake outline:2 width=5")
+    assert "width: 5" in path.read_text()
+    ok(sh, "shot layer unset wake outline:2 width")
+    ok(sh, "shot layer move wake body first")
+    assert kinds(path) == ["body", "outline", "outline"]
+    ok(sh, "use shot:shots/wake.yml; shot layer remove outline:1; shot layer move body last")
+    assert kinds(path) == ["outline", "body"]
+    assert "outline" in ok(sh, "shot layer types") and "width:" in ok(sh, "shot layer types outline")
+
+
+def test_layer_errors_leave_the_file(sh, tmp_path):
+    ok(sh, "shot new wake --layers body")
+    path = tmp_path / "shots" / "wake.yml"
+    before = path.read_text()
+    for line, words in (("shot layer add wake wings", "wings"),
+                        ("shot layer add wake outline widht=2", "did you mean 'width'"),
+                        ("shot layer remove wake body", "at least 1"),
+                        ("shot layer set wake iso level=1", "there are: body"),
+                        ("shot layer move wake body middle", "not a position"),
+                        ("shot layer remove wake", "expected LAYER"),
+                        ("shot layer types wings", "unknown layer type")):
         status, _, err = sh.run(line)
         assert status and words in err, (line, err)
     assert path.read_text() == before

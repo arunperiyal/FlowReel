@@ -142,7 +142,7 @@ scenes:
     doc.set("scenes.opening.layout.boxes.title.at", [0, 1])
     doc.copy("scenes.opening", name="closing")
     doc.save()
-    assert doc.get("scenes.closing.layout.boxes.title.size") == "white"
+    assert doc.get("scenes.closing.layout.boxes.title.at") == [0, 1]
 
 
 def test_kinds_and_keys():

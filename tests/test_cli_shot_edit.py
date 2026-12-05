@@ -1,0 +1,42 @@
+"""flowreel shot new, list, show: on a project of one geometry tag."""
+import pytest
+
+from flowreel.scene.shot import load
+
+from cli_harness import Shell
+from tag_fixture import tag_project
+
+
+@pytest.fixture
+def sh(tmp_path, monkeypatch):
+    tag_project(tmp_path, "g")
+    monkeypatch.chdir(tmp_path)
+    return Shell(tmp_path / "store")
+
+
+def ok(sh, line):
+    status, out, err = sh.run(line)
+    assert status == 0, err
+    return out
+
+
+def test_new_list_show(sh, tmp_path):
+    ok(sh, "shot new wake --layers outline,body")
+    shot = load(tmp_path / "shots" / "wake.yml")
+    assert shot.source[1] == "g" and [x.name for x in shot.layers] == ["outline", "body"]
+    assert "wake" in ok(sh, "shot list") and "[outline, body]" in ok(sh, "shot list")
+    out = ok(sh, "shot show wake")
+    assert "antialias: ssaa  (default)" in out and "background: black\n" in out
+    assert "  1  body" in out
+    assert "Using shot" in ok(sh, "use shot:shots/wake.yml; shot show")
+
+
+def test_new_refuses_to_overwrite_and_unknown_things(sh):
+    ok(sh, "shot new wake")
+    for line, words in (("shot new wake", "exists"),
+                        ("shot new b --source nope", "nope"),
+                        ("shot new c --layers wings", "unknown layer type"),
+                        ("shot new ../d", "plain file name"),
+                        ("shot show nothing", "no shot")):
+        status, _, err = sh.run(line)
+        assert status and words in err, (line, err)

@@ -24,10 +24,12 @@ New ones are added here as the work raises them.
 | 14 | ~~When the key to change comes from an included file, is the included file edited (changing every shot that includes it) or the value overridden in the shot?~~ **Decided 2026-12-04** (Arun): override in the shot, and say so. The same holds for film, layout and panel files. | Phase 11, branch 1 |
 | 15 | ~~Where do frames drawn with `--set` go?~~ **Decided 2026-12-04** (Arun): their own folder, `frames/<shot>+<short hash>/`, so the shot's frames are never mixed with a variant's. The same holds for film, layout and panel files. | Phase 11, branch 4 |
 | 16 | ~~Box `pos` and `size` are film pixels and do not scale with the film's size.~~ **Decided 2026-12-05** (Arun): a layout gives its own dimensions (`size:`) and scales to the film's. | Phase 12, branch 3 |
-| 17 | ~~Which licence for the open-source release?~~ **Already settled:** MIT (`LICENSE`, `pyproject.toml`). | Phase 18, branch 4 (earlier if outside code arrives) |
+| 17 | ~~Which licence for the open-source release?~~ **Already settled:** MIT (`LICENSE`, `pyproject.toml`). | Phase 18, branch 3 (earlier if outside code arrives) |
 | 18 | ~~Do vertical videos get their own layouts, or are the wide film's boxes rearranged automatically?~~ **Decided 2026-12-05** (Arun): the user gives the layout's dimensions, so a vertical film has its own layout. | Phase 15, branch 2 |
 | 19 | ~~May frames between saved steps be blended for slow motion?~~ **Decided 2026-12-05** (Arun): yes. Off unless asked for, and noted in the film's record. | Phase 16, branch 6 |
-| 20 | Does the voice-over recorder move into FlowReel, or stay its own program that FlowReel calls or reads? Proposed: move its code in as `narrate` commands (standard library only, with `arecord` and `ffmpeg`). | Phase 13, branch 1 |
+| 20 | ~~Does the voice-over recorder move into FlowReel, or stay its own program?~~ **Decided 2026-12-05** (Arun): FlowReel gets `narrate` commands, from the recorder's code. The narration script is a YAML file. A setting says whether the voice sets the timing. | Phase 13, branch 1 |
+| 21 | ~~Must existing YAML files keep loading when editing needs a format change?~~ **Decided 2026-12-05** (Arun): no, there is one user; formats may change. Files are still edited by hand as well as by command, and the command names proposed stay. | Phase 11 |
+| 22 | ~~Which other solvers?~~ **Decided 2026-12-05** (Arun): for now, only the solver in use (its PLT files). | Phase 18 |
 
 **Decided 2026-11-13: both PLT and VTU.** FlowReel reads flexflow's PLT files itself
 and also VTU files, among them those FlexFlow Analyzer extracts (`field extract`); the

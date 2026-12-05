@@ -27,7 +27,7 @@ Each phase ends with something checkable.
 | 15 | Looks and delivery: style presets, delivery presets, readouts, insets | one film delivered for a talk and as a paper supplement |
 | 16 | Analysis and comparison: signal panels, timing by events and cycles, several cases, tracers, slow motion, `data extract probe\|table` | a two-case comparison with a spectrum panel, timed in cycles |
 | 17 | Live windows: a shot window following the shell, value sliders | a look settled without separate previews |
-| 18 | Open-source release: licence, packages, OpenFOAM example, newer matplotlib | installed from a published package; a new user makes a film |
+| 18 | Open-source release: licence, packages, newer matplotlib | installed from a published package; a new user makes a film |
 
 ### 19.1 Phase 1 tasks
 
@@ -1205,6 +1205,9 @@ scene box set right at=[1,6] fade=0.5
 scene preview --at 2
 ```
 
+**First milestone** (agreed 2026-12-05): after branches 1 and 2, stop for Arun to try the
+commands on the pendulum film before the rest is built.
+
 **Branch 1: `phase11/shot-edit`** (the library for any of FlowReel's files; no commands)
 - [ ] Read a shot, panel, layout or film file, set or unset a key by dotted path, write it back, keeping its
   comments and layout; a value from an included file is overridden in the file that
@@ -1225,7 +1228,8 @@ scene preview --at 2
 **Branch 3: `phase11/shell-context`** (needs 2)
 - [ ] `use layer:NAME`
 - [ ] Tab completion of keys, layer types, options, choices, views, tags and fields
-- [ ] `shot undo` and `shot diff` (the file's earlier versions kept in `.flowreel/`)
+- [ ] `shot undo` and `shot diff` (the file's earlier versions kept in `.flowreel/`); a
+  change made by hand since the last command is noticed and not silently undone
 - [ ] Docs and tests
 
 **Branch 4: `phase11/overrides`** (needs 1; independent of 2 and 3)
@@ -1309,8 +1313,8 @@ Added 2026-12-05, asked by Arun, for classroom and YouTube films. Starts from Ar
 question 20 says how it comes in.
 
 **Branch 1: `phase13/narration-script`**
-- [ ] A project's narration script (scenes and keyed lines) and its takes, tied to the
-  film's scenes
+- [ ] A project's narration script, a YAML file (scenes and keyed lines), and its takes,
+  tied to the film's scenes
 - [ ] `film check` names lines not recorded or changed since recording
 - [ ] Docs and tests (generated sound, no microphone)
 
@@ -1320,7 +1324,8 @@ question 20 says how it comes in.
 - [ ] Docs and tests
 
 **Branch 3: `phase13/narration-timing`** (needs 1)
-- [ ] A scene lasts at least as long as its lines; `at:` may name a line instead of seconds
+- [ ] A setting for whether the voice sets the timing (a scene then lasts at least as long
+  as its lines); `at:` may name a line instead of seconds
 - [ ] The lines mixed into the film, music lowered under the voice
 - [ ] Subtitles written from the script (`film srt`)
 - [ ] Docs and tests
@@ -1453,14 +1458,11 @@ Added 2026-12-04. FlowReel is to be made open source (2026-12-05).
 **Branch 1: `phase18/matplotlib-cap`** (after question 9)
 - [ ] Lift `matplotlib<3.11` as question 9 decides; golden pictures updated if needed
 
-**Branch 2: `phase18/example-openfoam`**
-- [ ] An OpenFOAM case through the `vtk` adapter, on public or generated data, documented
-
-**Branch 3: `phase18/packaging`**
+**Branch 2: `phase18/packaging`**
 - [ ] Publish to PyPI or conda-forge, including how `shellkit` is depended on
 - [ ] Install instructions and a release workflow
 
-**Branch 4: `phase18/open-source`** (the licence is MIT already)
+**Branch 3: `phase18/open-source`** (the licence is MIT already)
 - [ ] The licences of dependencies and bundled fonts checked against the MIT licence
 - [ ] Contributing guide, issue templates and a changelog
 - [ ] The history and files checked for private data, names, paths and logos

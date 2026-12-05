@@ -22,11 +22,12 @@ Each phase ends with something checkable.
 | 10 | The film as levels: a film of scenes, a scene a layout of boxes (text, image, shape, shot, panel); `scene` and `panel` commands; a window to design a layout; the documentation and both tutorials rewritten | the AFMS film made from its cases as tags and scenes; both tutorials rewritten; the guide by levels |
 | 11 | Editing from the shell: make, inspect and change shots, panels, layouts and scenes with shellkit commands, one-off overrides, undo; the YAML file stays the record | a short film (shot, panel, layout, scenes) made, changed and previewed from the shell without opening an editor |
 | 12 | From data to film on the cluster: one command for a whole film, cost estimates, aliasing warning, end caps, layouts that scale, remote preview, provenance record | the pendulum film rebuilt on airavata by one command |
-| 13 | Camera moves: orbits in the shot and editor, keys in flow time, named moves, recording by mouse | a shot orbits, zooms and holds from one description |
-| 14 | Looks and delivery: style presets, delivery presets, readouts, insets | one film delivered for a talk and as a paper supplement |
-| 15 | Analysis and comparison: signal panels, timing by events and cycles, several cases, tracers, slow motion, `data extract probe\|table` | a two-case comparison with a spectrum panel, timed in cycles |
-| 16 | Live windows: a shot window following the shell, value sliders | a look settled without separate previews |
-| 17 | Open-source release: licence, packages, OpenFOAM example, newer matplotlib | installed from a published package; a new user makes a film |
+| 13 | Narration and teaching: voice-over recorded and timed with the film, subtitles from the script, step-by-step builds and highlights | a narrated classroom film whose builds follow the voice |
+| 14 | Camera moves: orbits in the shot and editor, keys in flow time, named moves, recording by mouse | a shot orbits, zooms and holds from one description |
+| 15 | Looks and delivery: style presets, delivery presets, readouts, insets | one film delivered for a talk and as a paper supplement |
+| 16 | Analysis and comparison: signal panels, timing by events and cycles, several cases, tracers, slow motion, `data extract probe\|table` | a two-case comparison with a spectrum panel, timed in cycles |
+| 17 | Live windows: a shot window following the shell, value sliders | a look settled without separate previews |
+| 18 | Open-source release: licence, packages, OpenFOAM example, newer matplotlib | installed from a published package; a new user makes a film |
 
 ### 19.1 Phase 1 tasks
 
@@ -999,7 +1000,7 @@ The decisions, for every branch:
   Phase 10's branches 6 and 7 (Section 19.11)
 
 **Branch 7: `phase9/extract-more`** (as films need them)
-- [ ] `data extract probe|table` (now Phase 15, branch 1), borrowed from FlexFlow Analyzer's `data` and `field`
+- [ ] `data extract probe|table` (now Phase 16, branch 1), borrowed from FlexFlow Analyzer's `data` and `field`
   commands; each with its own task when a film asks for it
 
 **Phase 9 is done when** branches 1 to 5 are done, with the tests and the examples on
@@ -1274,8 +1275,9 @@ Added 2026-12-04, from problems met on the AFMS and pendulum films.
 - [ ] `caps: true` on a body closes its open ends, so a 2D cylinder is solid from above
 - [ ] Docs, YAML reference and tests
 
-**Branch 3: `phase12/layout-size`** (after question 16)
-- [ ] Layout `size:` (the size it was designed at); boxes and text scale to the film's
+**Branch 3: `phase12/layout-size`** (question 16, decided)
+- [ ] Layout `size:` (the dimensions it is designed at, any shape, so a vertical film has its
+  own); boxes and text scale to the film's
 - [ ] Docs and tests
 
 **Branch 4: `phase12/cost-estimate`**
@@ -1302,9 +1304,40 @@ Branches 1, 2, 3 and 7 are independent (candidates for parallel agents).
 
 ### 19.14 Phase 13 tasks
 
+Added 2026-12-05, asked by Arun, for classroom and YouTube films. Starts from Arun's
+`voiceover-recorder` (one clean WAV per scene and line, with changed lines tracked);
+question 20 says how it comes in.
+
+**Branch 1: `phase13/narration-script`**
+- [ ] A project's narration script (scenes and keyed lines) and its takes, tied to the
+  film's scenes
+- [ ] `film check` names lines not recorded or changed since recording
+- [ ] Docs and tests (generated sound, no microphone)
+
+**Branch 2: `phase13/narration-record`** (needs 1)
+- [ ] `narrate check|record|list|reclean` in the shell, with the recorder's checks and
+  clean-up
+- [ ] Docs and tests
+
+**Branch 3: `phase13/narration-timing`** (needs 1)
+- [ ] A scene lasts at least as long as its lines; `at:` may name a line instead of seconds
+- [ ] The lines mixed into the film, music lowered under the voice
+- [ ] Subtitles written from the script (`film srt`)
+- [ ] Docs and tests
+
+**Branch 4: `phase13/builds`** (needs 3 only for timing by line)
+- [ ] An equation or list revealed step by step
+- [ ] One flow feature highlighted: the rest dimmed, an outline or arrow on it
+- [ ] Docs, example and tests
+
+**Phase 13 is done when** a narrated film with a built equation and a highlighted feature
+is made from generated data, its timing following the takes.
+
+### 19.15 Phase 14 tasks
+
 Added 2026-12-05: camera moves.
 
-**Branch 1: `phase13/camera-orbit`** (added 2026-12-04, asked by Arun: the camera
+**Branch 1: `phase14/camera-orbit`** (added 2026-12-04, asked by Arun: the camera
 orbiting while the flow advances; `shot orbit` needs Phase 11)
 
 Today this takes two steps: `camera orbit` writes views and a track of a fixed length
@@ -1321,117 +1354,117 @@ into `cameras.yml`, and the shot names the track.
   fetch them, open the editor, send `cameras.yml` back
 - [ ] Docs (cameras page, YAML reference, shot template) and tests
 
-**Branch 2: `phase13/camera-time-keys`**
+**Branch 2: `phase14/camera-time-keys`**
 - [ ] Camera keys given in flow time as well as in frames, so a change of timing keeps them
 - [ ] Docs, YAML reference and tests
 
-**Branch 3: `phase13/camera-moves`** (needs 1 and 2)
+**Branch 3: `phase14/camera-moves`** (needs 1 and 2)
 - [ ] Named moves (zoom to a body, pull back, pan along the wake, hold), chained
 - [ ] Docs, example and tests
 
-**Branch 4: `phase13/camera-record`** (needs 2)
+**Branch 4: `phase14/camera-record`** (needs 2)
 - [ ] The editor records the camera moved by mouse while the frames play
 - [ ] The recorded path smoothed and thinned to keys; docs and tests
 
-**Phase 13 is done when** a shot of a time-varying flow orbits, zooms to a body and holds,
+**Phase 14 is done when** a shot of a time-varying flow orbits, zooms to a body and holds,
 from one description, and a recorded path renders.
 
-### 19.15 Phase 14 tasks
+### 19.16 Phase 15 tasks
 
 Added 2026-12-05, for talks, paper supplements, classrooms, outreach and YouTube.
 
-**Branch 1: `phase14/style-presets`**
+**Branch 1: `phase15/style-presets`**
 - [ ] A named look (background, colour map, lights, fonts) shared by shots, panels and text
 - [ ] Docs, example and tests
 
-**Branch 2: `phase14/delivery-presets`** (after question 18)
+**Branch 2: `phase15/delivery-presets`** (question 18, decided)
 - [ ] `film build` presets: talk, journal supplement within a size limit, YouTube,
-  vertical video, GIF
+  vertical video (from a layout of that shape), GIF
 - [ ] Docs and tests
 
-**Branch 3: `phase14/readouts`**
+**Branch 3: `phase15/readouts`**
 - [ ] Force arrows and live numbers on a body, from its series
 - [ ] Docs, example and tests
 
-**Branch 4: `phase14/inset`**
+**Branch 4: `phase15/inset`**
 - [ ] A zoomed inset of part of a shot, with its outline shown on the main picture
 - [ ] Docs, example and tests
 
 Branches 1, 3 and 4 are independent.
 
-**Phase 14 is done when** one film is delivered as a talk copy and a size-limited
+**Phase 15 is done when** one film is delivered as a talk copy and a size-limited
 supplement, with a shared style, a readout and an inset.
 
-### 19.16 Phase 15 tasks
+### 19.17 Phase 16 tasks
 
 Added 2026-12-04; tracers and slow motion added 2026-12-05.
 
-**Branch 1: `phase15/extract-probe-table`** (moved here from Phase 9, branch 7)
+**Branch 1: `phase16/extract-probe-table`** (moved here from Phase 9, branch 7)
 - [ ] `data extract probe|table`; docs and tests
 
-**Branch 2: `phase15/panels-signal`**
+**Branch 2: `phase16/panels-signal`**
 - [ ] Spectrum, spectrogram and phase portrait panels from a series, the current time marked
 - [ ] Docs, YAML reference, example and tests
 
-**Branch 3: `phase15/timing-events`**
+**Branch 3: `phase16/timing-events`**
 - [ ] Time given in cycles of a series, and freezes at its events (a maximum, a minimum,
   a zero crossing), with no expressions (Section 21)
 - [ ] Docs and tests
 
-**Branch 4: `phase15/compare-cases`** (needs 3)
+**Branch 4: `phase16/compare-cases`** (needs 3)
 - [ ] One shot drawn over several tags, with a shared colour range
 - [ ] The cases aligned by phase; docs, example and tests
 
-**Branch 5: `phase15/tracers`**
+**Branch 5: `phase16/tracers`**
 - [ ] Particles or dye released into the unsteady flow (the design's `pathlines` layer),
   with a check that the steps are close enough; docs and tests
 
-**Branch 6: `phase15/slow-motion`** (only if question 19 allows it)
+**Branch 6: `phase16/slow-motion`** (question 19, decided)
 - [ ] Frames between saved steps blended from the two, off by default and marked as such
 - [ ] Docs and tests
 
 Branches 1, 2, 3, 5 and 6 are independent.
 
-**Phase 15 is done when** a two-case comparison with a spectrum panel, timed in cycles,
+**Phase 16 is done when** a two-case comparison with a spectrum panel, timed in cycles,
 is built from generated data.
-
-### 19.17 Phase 16 tasks
-
-Added 2026-12-05: windows that work with the shell. Needs Phase 11.
-
-**Branch 1: `phase16/live-window`**
-- [ ] A shot window that redraws as shell commands change the shot
-- [ ] Docs and tests
-
-**Branch 2: `phase16/value-sliders`** (needs 1)
-- [ ] Sliders for colour range, iso level and slice position, saved into the shot
-- [ ] Docs and tests
-
-**Branch 3: `phase16/scene-live`** (needs 1)
-- [ ] The same live redraw for a scene's layout; docs and tests
-
-**Phase 16 is done when** a shot's look is settled from the shell and sliders, watching
-the window.
 
 ### 19.18 Phase 17 tasks
 
+Added 2026-12-05: windows that work with the shell. Needs Phase 11.
+
+**Branch 1: `phase17/live-window`**
+- [ ] A shot window that redraws as shell commands change the shot
+- [ ] Docs and tests
+
+**Branch 2: `phase17/value-sliders`** (needs 1)
+- [ ] Sliders for colour range, iso level and slice position, saved into the shot
+- [ ] Docs and tests
+
+**Branch 3: `phase17/scene-live`** (needs 1)
+- [ ] The same live redraw for a scene's layout; docs and tests
+
+**Phase 17 is done when** a shot's look is settled from the shell and sliders, watching
+the window.
+
+### 19.19 Phase 18 tasks
+
 Added 2026-12-04. FlowReel is to be made open source (2026-12-05).
 
-**Branch 1: `phase17/matplotlib-cap`** (after question 9)
+**Branch 1: `phase18/matplotlib-cap`** (after question 9)
 - [ ] Lift `matplotlib<3.11` as question 9 decides; golden pictures updated if needed
 
-**Branch 2: `phase17/example-openfoam`**
+**Branch 2: `phase18/example-openfoam`**
 - [ ] An OpenFOAM case through the `vtk` adapter, on public or generated data, documented
 
-**Branch 3: `phase17/packaging`**
+**Branch 3: `phase18/packaging`**
 - [ ] Publish to PyPI or conda-forge, including how `shellkit` is depended on
 - [ ] Install instructions and a release workflow
 
-**Branch 4: `phase17/open-source`** (the licence is MIT already)
+**Branch 4: `phase18/open-source`** (the licence is MIT already)
 - [ ] The licences of dependencies and bundled fonts checked against the MIT licence
 - [ ] Contributing guide, issue templates and a changelog
 - [ ] The history and files checked for private data, names, paths and logos
 - [ ] A new user makes a 20 s film from the tutorial (Phase 7's open check)
 
-**Phase 17 is done when** FlowReel installs from a published package on a clean
+**Phase 18 is done when** FlowReel installs from a published package on a clean
 machine and a new user has made a film with it.

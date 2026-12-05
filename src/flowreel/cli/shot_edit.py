@@ -1,13 +1,15 @@
-"""``flowreel shot new|list|show``: make a shot and see what shots hold.
+"""``flowreel shot new|list|show|set|unset``: make, read and change shot files.
 
 Mixed into :class:`~flowreel.cli.shot.ShotCommand`; the work is in
-:mod:`flowreel.scene.describe`.
+:mod:`flowreel.scene.describe` and :mod:`flowreel.edit`.
 """
 from __future__ import annotations
 
 import argparse
 import textwrap
 from pathlib import Path
+
+import yaml
 
 from shellkit import CommandError, add_context_arg, paths
 
@@ -22,10 +24,16 @@ EXAMPLES = {
     "show": """examples:
   flowreel shot show wake                 shots/wake.yml of the project
   flowreel shot show shots/wake.yml""",
+    "set": """examples:
+  flowreel shot set wake background=white time.steps=[5000,6000]
+  flowreel shot set wake layers.slice.colormap=fire_ice 'layers.slice.range=[-2, 2]'
+In FlowReel's shell, after use shot:FILE, the shot is left out.""",
+    "unset": """examples:
+  flowreel shot unset wake lights layers.slice.range""",
 }
 
 #: The actions here that read a project from the shell, not from a shot file.
-ACTIONS = ("new", "list", "show")
+ACTIONS = ("new", "list", "show", "set", "unset")
 
 
 def _parser(actions, name, help, description):
@@ -54,6 +62,45 @@ def add_parsers(actions) -> None:
                 "force; those the file does not give are marked (default).")
     add_context_arg(s, "shot", help="shot file or name (default: use shot:FILE)").completer = \
         paths((".yml", ".yaml"))
+
+
+    for name, help, what, items in (
+            ("set", "change values of a shot", "Set keys of a shot file to values (YAML), "
+             "keeping its comments. Nothing is written unless the shot still loads.",
+             "KEY=VALUE"),
+            ("unset", "remove keys of a shot", "Remove keys from a shot file, back to their "
+             "defaults.", "KEY")):
+        c = _parser(actions, name, help, what)
+        c.add_argument("items", nargs="+", metavar=items,
+                       help=f"an optional shot file or name first, then {items} ...; keys are "
+                            "dotted, such as time.steps or layers.slice.range")
+        add_context_arg(c, "shot", "--shot", required=False,
+                        help="shot file (default: use shot:FILE)").completer = \
+            paths((".yml", ".yaml"))
+
+
+def parse_value(raw: str):
+    """A value typed on the command line, read as YAML; a ``#rrggbb`` colour stays a
+    string."""
+    if raw.startswith("#"):
+        return raw
+    if not raw.strip():
+        raise CommandError("a value is empty (use unset to remove a key)")
+    try:
+        return yaml.safe_load(raw)
+    except yaml.YAMLError:
+        raise CommandError(f"cannot read the value {raw!r} as YAML") from None
+
+
+def pairs(items: list[str]) -> list[tuple[str, object]]:
+    """``KEY=VALUE`` words as ``(key, value)``."""
+    out = []
+    for item in items:
+        key, sep, raw = item.partition("=")
+        if not sep or not key:
+            raise CommandError(f"{item!r} is not KEY=VALUE (quote a value with spaces)")
+        out.append((key, parse_value(raw)))
+    return out
 
 
 def resolve_shot(ctx, given: str) -> Path:
@@ -138,3 +185,49 @@ class ShotEditing:
         load(path)                               # the errors of a bad file, first
         ctx.out(show(read_yaml(path)))
         return 0
+
+    def do_set(self, args, ctx):
+        """Set keys of a shot file."""
+        items, path = _target(args, ctx, lambda word: "=" in word)
+        changes = pairs(items)
+        return _change(ctx, path, lambda doc: [doc.set(k, v) for k, v in changes])
+
+    def do_unset(self, args, ctx):
+        """Remove keys of a shot file."""
+        items, path = _target(args, ctx, lambda word: not _is_shot(ctx, word))
+        return _change(ctx, path, lambda doc: [doc.unset(k) for k in items])
+
+
+def _is_shot(ctx, word: str) -> bool:
+    try:
+        resolve_shot(ctx, word)
+    except CommandError:
+        return False
+    return True
+
+
+def _target(args, ctx, is_item) -> tuple[list[str], Path]:
+    """The words to apply and the shot: the first word, when it is not one of them, else
+    ``--shot`` or the shell's shot."""
+    items = list(args.items)
+    given = items.pop(0) if not is_item(items[0]) else args.shot
+    if not given:
+        raise CommandError("which shot? give its file or name first, or use shot:FILE")
+    if not items:
+        raise CommandError("nothing to change")
+    return items, resolve_shot(ctx, given)
+
+
+def _change(ctx, path: Path, apply) -> int:
+    """Open the shot at ``path``, ``apply`` the changes and save it."""
+    from flowreel.edit import Document
+    try:
+        doc = Document.open(path, "shot")
+        apply(doc)
+        doc.save()
+    except ConfigError as exc:
+        raise CommandError(str(exc)) from None
+    for note in doc.notes:
+        ctx.out(f"note: {note}")
+    ctx.out(f"wrote {path}")
+    return 0

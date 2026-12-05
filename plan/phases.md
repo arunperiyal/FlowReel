@@ -1220,7 +1220,7 @@ commands on the pendulum film before the rest is built.
 
 **Branch 2: `phase11/shot-commands`** (needs 1)
 - [x] `shot new`, `shot list`, `shot show` (the values in force, defaults marked)
-- [ ] `shot set`, `shot unset`
+- [x] `shot set`, `shot unset`
 - [ ] `shot layer list|add|set|remove|move`, with each layer type's options taken from
   its declarations, as the template is
 - [ ] Help, `docs/guide/`, reference pages and an example

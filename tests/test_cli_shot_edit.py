@@ -1,4 +1,4 @@
-"""flowreel shot new, list, show: on a project of one geometry tag."""
+"""flowreel shot new, list, show, set, unset: on a project of one geometry tag."""
 import pytest
 
 from flowreel.scene.shot import load
@@ -40,3 +40,28 @@ def test_new_refuses_to_overwrite_and_unknown_things(sh):
                         ("shot show nothing", "no shot")):
         status, _, err = sh.run(line)
         assert status and words in err, (line, err)
+
+
+def test_set_and_unset(sh, tmp_path):
+    ok(sh, "shot new wake --layers outline,body")
+    path = tmp_path / "shots" / "wake.yml"
+    ok(sh, "shot set wake background=white time.frames=10 'size=[320, 180]'")
+    shot = load(path)
+    assert shot.background == "white" and shot.size == (320, 180)
+    ok(sh, "use shot:shots/wake.yml; shot set background=#101418 layers.outline.width=3")
+    assert load(path).background == "#101418" and "# drawn bottom first" in path.read_text()
+    ok(sh, "shot unset wake background")
+    assert load(path).background == "black" and "background" not in path.read_text()
+
+
+def test_a_bad_change_leaves_the_file(sh, tmp_path):
+    ok(sh, "shot new wake")
+    path = tmp_path / "shots" / "wake.yml"
+    before = path.read_text()
+    for line, words in (("shot set wake background=white antialias=lots", "antialias"),
+                        ("shot set wake colour", "KEY=VALUE"),
+                        ("shot set background=white", "which shot"),
+                        ("shot unset wake lights", "no key")):
+        status, _, err = sh.run(line)
+        assert status and words in err, (line, err)
+    assert path.read_text() == before

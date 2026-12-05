@@ -1223,7 +1223,7 @@ commands on the pendulum film before the rest is built.
 - [x] `shot set`, `shot unset`
 - [x] `shot layer list|add|set|remove|move`, with each layer type's options taken from
   its declarations, as the template is
-- [ ] Help, `docs/guide/`, reference pages and an example
+- [x] Help, `docs/guide/`, reference pages and an example
 
 **Branch 3: `phase11/shell-context`** (needs 2)
 - [ ] `use layer:NAME`

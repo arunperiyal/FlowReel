@@ -426,6 +426,137 @@ examples:
   flowreel shot template wake -o wake.yml --layers body,slice,iso
 ```
 
+### `flowreel shot new`
+
+```text
+usage: flowreel shot new [-h] [--source TAG] [--view VIEW] [--track TRACK]
+                         [--layers TYPES] [--force]
+                         name
+
+Write shots/NAME.yml of the project: a shot of a tag through all its steps,
+with the layers asked for.
+
+positional arguments:
+  name            the shot's name
+
+options:
+  -h, --help      show this help message and exit
+  --source TAG    the tag (default: the project's one tag)
+  --view VIEW     a view of cameras.yml (default main)
+  --track TRACK   a camera track, in place of --view
+  --layers TYPES  comma list of layer types (default body)
+  --force         overwrite the file if it exists
+
+examples:
+  flowreel shot new wake --source pendulum150
+  flowreel shot new wake --source pendulum150 --view top --layers slice,body
+```
+
+### `flowreel shot list`
+
+```text
+usage: flowreel shot list [-h]
+
+One line per shot of shots/.
+
+options:
+  -h, --help  show this help message and exit
+
+examples:
+  flowreel shot list
+```
+
+### `flowreel shot show`
+
+```text
+usage: flowreel shot show [-h] [shot]
+
+Every key of a shot and every option of its layers, with the value in force;
+those the file does not give are marked (default).
+
+positional arguments:
+  shot        shot file or name (default: use shot:FILE)
+
+options:
+  -h, --help  show this help message and exit
+
+examples:
+  flowreel shot show wake                 shots/wake.yml of the project
+  flowreel shot show shots/wake.yml
+```
+
+### `flowreel shot set`
+
+```text
+usage: flowreel shot set [-h] [--shot SHOT] KEY=VALUE [KEY=VALUE ...]
+
+Set keys of a shot file to values (YAML), keeping its comments. Nothing is
+written unless the shot still loads.
+
+positional arguments:
+  KEY=VALUE    an optional shot file or name first, then KEY=VALUE ...; keys are
+               dotted, such as time.steps or layers.slice.range
+
+options:
+  -h, --help   show this help message and exit
+  --shot SHOT  shot file (default: use shot:FILE)
+
+examples:
+  flowreel shot set wake background=white time.steps=[5000,6000]
+  flowreel shot set wake layers.slice.colormap=fire_ice 'layers.slice.range=[-2, 2]'
+In FlowReel's shell, after use shot:FILE, the shot is left out.
+```
+
+### `flowreel shot unset`
+
+```text
+usage: flowreel shot unset [-h] [--shot SHOT] KEY [KEY ...]
+
+Remove keys from a shot file, back to their defaults.
+
+positional arguments:
+  KEY          an optional shot file or name first, then KEY ...; keys are dotted,
+               such as time.steps or layers.slice.range
+
+options:
+  -h, --help   show this help message and exit
+  --shot SHOT  shot file (default: use shot:FILE)
+
+examples:
+  flowreel shot unset wake lights layers.slice.range
+```
+
+### `flowreel shot layer`
+
+```text
+usage: flowreel shot layer [-h] <action> ...
+
+List, add, change, remove and reorder the layers of a shot.
+
+positional arguments:
+  <action>
+    list      the layers, in drawing order
+    add       add a layer
+    set       change a layer's options
+    unset     remove a layer's options
+    remove    remove a layer
+    move      change when a layer is drawn
+    types     the layer types, or one type's options
+
+options:
+  -h, --help  show this help message and exit
+
+examples:
+  flowreel shot layer list wake
+  flowreel shot layer types slice                      the options of a type
+  flowreel shot layer add wake slice normal=z field=vorticity_z 'range=[-2, 2]'
+  flowreel shot layer set wake slice colormap=fire_ice opacity=0.8
+  flowreel shot layer move wake slice first
+  flowreel shot layer remove wake slice
+A layer is named by its type, as TYPE:N (the N-th of that type, from 1) when several
+have it, or by its position from 0. After use shot:FILE the shot is left out.
+```
+
 ## `camera`
 
 Pick, make, import and check camera views and tracks.
